@@ -81,7 +81,7 @@ function AdminPage() {
     if (!newConfigUserId) return;
     setSaving(true);
     await adminUpdateUserConfig(newConfigUserId, {
-      api_base_url: 'https://api.meoo.host',
+      api_base_url: '',
       api_key: '',
       model: 'qwen3.6-plus',
       max_tokens: 2048,
@@ -274,7 +274,7 @@ function AdminPage() {
               </div>
               <div className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground space-y-1">
                 <p>将创建以下默认配置：</p>
-                <p>API URL: https://api.meoo.host</p>
+                <p>API URL: 留空则使用服务端 DEFAULT_AI_BASE_URL</p>
                 <p>模型: qwen3.6-plus</p>
                 <p>Max Tokens: 2048 / Temperature: 0.7</p>
               </div>

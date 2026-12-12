@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS bot_personas (
 CREATE TABLE IF NOT EXISTS bot_api_configs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID UNIQUE NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
-  api_base_url TEXT NOT NULL DEFAULT 'https://api.meoo.host',
+  api_base_url TEXT NOT NULL DEFAULT '',
   api_key TEXT NOT NULL DEFAULT '',
   model VARCHAR(100) NOT NULL DEFAULT 'gemini-3.5-flash-thinking-high',
   max_tokens INTEGER NOT NULL DEFAULT 2048,

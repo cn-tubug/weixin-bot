@@ -151,7 +151,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
 // 按用户配置调用 AI（人设快照优先 + 记忆上下文），返回回复文本
 async function callAIWithUserConfig(userId, messages, model) {
-  let aiBase = process.env.DEFAULT_AI_BASE_URL || 'https://api.meoo.host';
+  let aiBase = process.env.DEFAULT_AI_BASE_URL || '';
   let apiKey = process.env.DEFAULT_AI_API_KEY || '';
   let useModel = model || process.env.DEFAULT_AI_MODEL || 'grok-4.3-low';
   let systemPrompt = '';
@@ -182,6 +182,7 @@ async function callAIWithUserConfig(userId, messages, model) {
   }
 
   if (!apiKey) throw new Error('API Key 未配置');
+  if (!aiBase) throw new Error('AI Base URL 未配置（请在 API 配置或 server/.env 的 DEFAULT_AI_BASE_URL 中填写）');
 
   // 记忆上下文（最近 20 条，时间正序）
   let history = [];
@@ -203,8 +204,7 @@ async function callAIWithUserConfig(userId, messages, model) {
 
   const normalizedBase = aiBase.replace(/\/+$/, '');
   let chatPath;
-  if (normalizedBase.includes('api.meoo.host')) chatPath = '/meoo-ai/compatible-mode/v1/chat/completions';
-  else if (normalizedBase.endsWith('/v1')) chatPath = '/chat/completions';
+  if (normalizedBase.endsWith('/v1')) chatPath = '/chat/completions';
   else chatPath = '/v1/chat/completions';
 
   const requestUrl = `${normalizedBase}${chatPath}`;
@@ -866,7 +866,7 @@ app.post('/api/config', authMiddleware, async (req, res) => {
     );
 
     const configData = {
-      api_base_url: api_base_url || 'https://api.meoo.host',
+      api_base_url: api_base_url || '',
       api_key: api_key || '',
       model: model || 'grok-4.3-low',
       max_tokens: max_tokens ?? 2048,
@@ -939,7 +939,7 @@ app.post('/api/admin/update_config', adminMiddleware, async (req, res) => {
 
     const existing = await pool.query('SELECT id FROM bot_api_configs WHERE user_id = $1', [target_user_id]);
     const configData = {
-      api_base_url: api_base_url || 'https://api.meoo.host',
+      api_base_url: api_base_url || '',
       api_key: api_key || '',
       model: model || 'grok-4.3-low',
       max_tokens: max_tokens ?? 2048,
@@ -1082,7 +1082,7 @@ app.post('/api/memory/summarize', authMiddleware, async (req, res) => {
     }
 
     // 2. 加载 AI 配置（用户自定义优先，否则用默认）
-    let aiBase = process.env.DEFAULT_AI_BASE_URL || 'https://api.meoo.host';
+    let aiBase = process.env.DEFAULT_AI_BASE_URL || '';
     let apiKey = process.env.DEFAULT_AI_API_KEY || '';
     let useModel = process.env.DEFAULT_AI_MODEL || 'grok-4.3-low';
     try {
@@ -1099,6 +1099,7 @@ app.post('/api/memory/summarize', authMiddleware, async (req, res) => {
       console.warn('load cfg failed:', e.message);
     }
     if (!apiKey) return res.status(500).json({ error: 'API Key 未配置' });
+    if (!aiBase) return res.status(500).json({ error: 'AI Base URL 未配置' });
 
     // 3. 调 AI 总结
     const transcript = mem.rows
@@ -1115,8 +1116,7 @@ app.post('/api/memory/summarize', authMiddleware, async (req, res) => {
 
     const normalizedBase = aiBase.replace(/\/+$/, '');
     let chatPath;
-    if (normalizedBase.includes('api.meoo.host')) chatPath = '/meoo-ai/compatible-mode/v1/chat/completions';
-    else if (normalizedBase.endsWith('/v1')) chatPath = '/chat/completions';
+    if (normalizedBase.endsWith('/v1')) chatPath = '/chat/completions';
     else chatPath = '/v1/chat/completions';
 
     const resp = await fetch(`${normalizedBase}${chatPath}`, {

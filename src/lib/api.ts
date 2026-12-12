@@ -1,6 +1,6 @@
 /**
  * 自建后端 API 客户端
- * 替代 Supabase / Edge Functions，直接调用 Node.js Express 后端
+ * 统一请求 Node.js Express 后端（token 存 localStorage，401 自动登出）
  */
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api';

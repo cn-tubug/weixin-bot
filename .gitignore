@@ -108,7 +108,6 @@ obj/
 tmp/
 
 # other
-.meoo
 .stats
 .config
 .accesslog

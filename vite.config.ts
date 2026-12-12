@@ -3,35 +3,18 @@ import tailwindcss from "@tailwindcss/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
-import { existsSync } from "fs";
-import { resolve } from "path";
-
-const SOURCE_LOCATION_PLUGIN_CANDIDATES = [
-  process.env.MEOO_SOURCE_LOCATION_PLUGIN_PATH,
-  "/app/sdk/lib/src/plugins/source-location-babel.js",
-  resolve(process.cwd(), "node_modules/@ali/oneday-agent-sdk/lib/src/plugins/source-location-babel.js"),
-].filter(Boolean) as string[];
-
-const SOURCE_LOCATION_PLUGIN_PATH = SOURCE_LOCATION_PLUGIN_CANDIDATES.find((path) => existsSync(path));
 
 /**
  * React + Vite 构建配置
  *
- * 硬约束：
- * - dev server 必须监听 3015 + strictPort（沙箱只开放一个代理端口）
+ * - dev server 监听 3015（strictPort），与 SELF_HOST_DEPLOY.md 中的 Nginx 反代约定一致
  * - outDir 'dist' / assetsDir 'assets' — 归一化产物目录
  */
 export default defineConfig({
   plugins: [
     tailwindcss(),
     TanStackRouterVite(),
-    viteReact({
-      babel: {
-        plugins: SOURCE_LOCATION_PLUGIN_PATH
-          ? [[SOURCE_LOCATION_PLUGIN_PATH, { projectRoot: process.cwd() }]]
-          : [],
-      },
-    }),
+    viteReact(),
     tsConfigPaths(),
   ],
   server: {
@@ -39,8 +22,6 @@ export default defineConfig({
     port: 3015,
     strictPort: true,
     allowedHosts: true,
-    // HMR 默认关闭：沙箱预览 iframe 下 HMR 的整页 reload 会放大任何 transform error
-    // 如需热更，改为: hmr: { clientPort: 443, protocol: 'wss' }
     hmr: false,
   },
   build: {
