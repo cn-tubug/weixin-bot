@@ -1,0 +1,18 @@
+weixin-bot 打包说明
+==================
+
+这是第一台服务器 /opt/weixin-bot 的打包副本。为了能公开下载，以下敏感值已替换成占位符，使用前需要自己填写：
+
+1. server/.env
+   - DB_PASSWORD        数据库密码，已改为「请填写数据库密码」
+   - JWT_SECRET         登录令牌签名密钥，已改为「请替换为长随机字符串」（可用 openssl rand -hex 32 生成）
+   - DEFAULT_AI_API_KEY 默认 AI 接口密钥，已改为「请填写你的AI_API_KEY」
+   其余字段（DB_HOST、DB_PORT、DB_NAME、DB_USER、PORT、DEFAULT_AI_BASE_URL、DEFAULT_AI_MODEL）保持原样。
+
+2. SELF_HOST_DEPLOY.md
+   - 文中示例配置里的 DEFAULT_AI_API_KEY 已改为「请填写你的AI_API_KEY」。
+
+另外：
+- 已排除 AI 工具留下的临时目录 .microcompact、.todo、.websearch、.tanstack，以及构建缓存 .tsbuildinfo。
+- node_modules 和 server/node_modules 已包含，是 Linux x64 环境安装的。
+- src/supabase/client.ts 里的 supabaseAnonKey 是前端公开的匿名 key，本来就会下发到浏览器，未改动。
